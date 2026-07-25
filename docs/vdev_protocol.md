@@ -1,0 +1,97 @@
+# Athrill VDEV プロトコル リファレンス
+
+Athrill には、CPU 側から見える固定アドレス範囲へのメモリアクセスを、ホスト側のファイル(mmap)または UDP ソケット経由で外部プロセスに橋渡しする **VDEV（仮想デバイス）機構**が標準搭載されている。`device_config.txt` に `DEBUG_FUNC_ENABLE_VDEV 1` を設定するだけで有効になり、EV3RT 側のアプリ・カーネルには一切手を入れる必要がない。
+
+対象: `toppers/ev3rt-athrill-v850e2m` + `toppers/athrill-target-v850e2m`（ARMv7-A 版 `toppers/ev3rt-athrill-ARMv7-A` でも同一アドレス体系であることを確認済み）。
+
+## device_config.txt の設定
+
+```
+DEBUG_FUNC_ENABLE_VDEV		1
+DEBUG_FUNC_VDEV_MMAP_TX	0x40000000
+DEBUG_FUNC_VDEV_MMAP_RX	0x40010000
+DEBUG_FUNC_VDEV_SIMSYNC_TYPE	MMAP
+```
+
+- `DEBUG_FUNC_VDEV_MMAP_TX` = ホスト側ファイル名は `athrill_mmap.bin`。**EV3RT アプリがモーター/LED 出力を書き込む側**（TX = CPU から見た送信）。
+- `DEBUG_FUNC_VDEV_MMAP_RX` = ホスト側ファイル名は `unity_mmap.bin`。**外部プロセス（シム側）がセンサー値を書き込む側**（RX = CPU から見た受信）。
+- ファイル名と TX/RX の対応がやや直感に反する（"unity_mmap.bin" が RX = センサー入力側）ので要注意。ファイルサイズは 8KB(`dd if=/dev/zero of=xxx.bin bs=1k count=8`)で作成しておく。
+- UDP モード（`DEBUG_FUNC_VDEV_SIMSYNC_TYPE` を省略し `VDEV_TX/RX_PORTNO` を設定）も存在するが、今回は MMAP モードのみ検証。
+
+## アドレス空間（CPU 側、`vdev.h` / `ev3_vdev_common.h` より）
+
+```
+VDEV_BASE          = 0x090F0000
+VDEV_RX_DATA_BASE  = VDEV_BASE            size=0x1000  (シム→EV3RTアプリ)
+VDEV_TX_DATA_BASE  = VDEV_BASE + 0x1000   size=0x1000  (EV3RTアプリ→シム)
+VDEV_TX_FLAG_BASE  = VDEV_BASE + 0x2000   size=0x1000
+```
+
+## ホスト側ファイルのバイナリレイアウト
+
+RX ファイル（`unity_mmap.bin`）:
+
+| オフセット | 内容 |
+|---|---|
+| 0-3 | マジック `"ETRX"` |
+| 4-7 | version (uint32, =1) |
+| 8-15 | 予約 |
+| 16-23 | `unity_simtime`（uint64, シム側の時刻） |
+| 24-27 | ext_off (=512) |
+| 28-31 | ext_size (=512) |
+| 32-  | ボディ（下記センサーマップ、`32 + オフセット`） |
+
+TX ファイル（`athrill_mmap.bin`）:
+
+| オフセット | 内容 |
+|---|---|
+| 0-3 | マジック `"ETTX"` |
+| 4-7 | version (uint32, =1) |
+| 8-15 | `micon_simtime`（uint64, EV3RT/Athrill側の時刻） |
+| 16-23 | `unity_simtime`（エコーバック） |
+| 24-27 | ext_off (=512) |
+| 28-31 | ext_size (=512) |
+| 32-  | ボディ（下記モーターマップ、`32 + オフセット`） |
+
+`micon_simtime`/`unity_simtime` の時刻交換フィールドが既に用意されているため、**Athrill側のクロックを外部シム（MuJoCo）の時刻に同期させるペーシング機構として転用できる見込み**（未実装、要検討）。
+
+## ボディのレジスタマップ（バイトオフセットは `EV3_SENSOR_OFF_TYPE`/`EV3_MOTOR_OFF_TYPE` の値、実ファイルオフセットは `32 + この値`）
+
+RX側（センサー、4byte/slot）:
+
+| オフセット | 内容 |
+|---|---|
+| 0 (1byte) | ボタン（bit0-5 = LEFT/RIGHT/UP/DOWN/ENTER/BACK） |
+| 4 | AMBIENT |
+| 8 | COLOR |
+| 12 | **REFLECT**（反射光、ライントレース用。ev3api の閾値判定は概ね 0-100 のスケール） |
+| 16/20/24 | RGB_R/G/B |
+| 28 | ANGLE (ジャイロ) |
+| 32 | RATE |
+| 36- | IR系（複数チャンネル） |
+| 84 | **ULTRASONIC**（超音波距離、mm単位。`ev3_ultrasonic_sensor_get_distance()` は `/10` して cm 化） |
+| 88 | ULTRASONIC_LISTEN |
+| 92/96/100 | AXES_X/Y/Z |
+| 104 | TEMP |
+| 108 | **TOUCH_0**（タッチセンサー1個目。ev3api内部の「ポート順で数えた同種センサーの通し番号」に対応。ADC_RES=4095, 閾値は `val > 2047` でON） |
+| 112/116 | BATTERY_CURRENT/VOLTAGE |
+| 120 | **TOUCH_1**（タッチセンサー2個目） |
+| 256- | モーター角度フィードバック ANGLE_A/B/C/D（4byteずつ） |
+
+TX側（モーター/LED、オフセットはバイト単位）:
+
+| オフセット | 内容 |
+|---|---|
+| 0 (1byte) | LED（bit0-3 = RED/GREEN/YELLOW/BLUE） |
+| 4/8/12/16 | モーターPOWER_A/B/C/D |
+| 20/24/28/32 | モーターSTOP_A/B/C/D |
+| 36/40/44/48 | モーターRESET_ANGLE_A/B/C/D |
+| 52 | GYRO_RESET |
+
+## タッチセンサーのインデックス対応（ev3api 内部仕様）
+
+`ev3api_sensor.c` の `get_sensor_index()` は、**ポート番号の小さい順に、同じセンサー種別が何個接続されているかを数えた通し番号**を `TOUCH_0`/`TOUCH_1` に割り当てる。例えば `touch_sensor = EV3_PORT_1`, `touch_sensor2 = EV3_PORT_2` の場合、`touch_sensor` → `TOUCH_0`、`touch_sensor2` → `TOUCH_1` となる（ポート番号順であって、`ev3_sensor_config()` の呼び出し順ではない点に注意）。
+
+## 検証に使ったスクリプト
+
+`scripts/vdev_poke.py`（本リポジトリに同梱）。RX ファイルへのセンサー値書き込みと、TX ファイルからのモーター値読み出しを行う最小限の実験スクリプト。使用例は README を参照。
