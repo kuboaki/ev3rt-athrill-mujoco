@@ -84,7 +84,7 @@ make etrobo_optimize=true
 
 ### 4. アプリのビルド
 
-実機アプリ（例: `sample04-02`）と、依存する共通モジュール（`util.c`/`timer.c`/`horn.c` など）を
+実機アプリ（例: `sample04-02`、より単純な `sample03`）と、依存する共通モジュール（`util.c`/`timer.c`/`horn.c` など）を
 `ev3rt-athrill-v850e2m/sdk/workspace/<app名>/` にコピーし、`Makefile.inc` を作成する
 （本リポジトリの `workspace/sample0402/Makefile.inc` を参照。APPL_COBJSに依存モジュールを追加するだけでよい）。
 `memory_mmap.txt`/`device_config_mmap.txt`/`memory.txt`/`device_config.txt` は
@@ -143,6 +143,16 @@ python3 scripts/vdev_poke.py read_tx athrill_mmap.bin
 反射光センサーを「ライン上」、荷台タッチセンサーを「押されている」状態にして実行したところ、
 `POWER_A(left)=0 POWER_C(right)=20` という、実機アプリの `driver_turn_left()` が期待する出力と完全一致する
 結果が得られ、周期ハンドラ→状態機械→センサー判定→モーター出力という一連の流れが無改造のまま動作することを確認した。
+
+## 疎通確認用の最小構成アプリ (`sample03`)
+
+`sample04-02` より単純な `sample03`（モーター2つ＋カラーセンサー1つ＋タッチセンサー1つ、`util.c`のみ依存）を、
+Athrill⇔Hakoniwa PDU 橋渡しプロセスの疎通確認用に選定した。`workspace/sample03/` に一式を収録している。
+同様の手順（`img=sample03` でビルド）で動作確認済み。走行体はLEGO実機モデルをそのまま使わず、
+疎通確認用の形式的な単純ロボットをMuJoCoで別途用意する方針。橋渡しプロセスの実装言語はC/C++とし、
+`hakoniwa-core-pro` のC++ API（`HakoniwaAssetLifecycle`経由）を直接使う
+（EV3RTアプリ自体がC/C++であり、橋渡しをPythonにすると開発・実行環境にvenv/uv等のPython整合を
+別途要求することになるため）。
 
 ## 次の作業
 
