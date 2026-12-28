@@ -7,7 +7,7 @@
 
 ## 起動
 
-このディレクトリで実行する。MuJoCo 3.7.0で動作確認済み。
+このディレクトリで実行する。MuJoCo 4.2.0で動作確認済み。
 
 ```bash
 python3 -m mujoco.viewer --mjcf=transporter.xml

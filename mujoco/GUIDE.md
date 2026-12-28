@@ -7,7 +7,7 @@ EV3RTのアプリはまだつながっていないため、モーターは画面
 ## 1. 用意するもの
 
 - Mac（Apple Silicon）またはLinuxのPC
-- Python 3.10以上（`python3 --version`で確認）
+- Python 3.11〜3.15（`python3 --version`で確認）
 - Git
 - インターネット接続（2章の準備で使う）
 - 画面（モデルを開く3章と4章で使う。6章の確認は画面がなくても動く）
@@ -34,7 +34,7 @@ sudo apt install python3-venv
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install mujoco==3.7.0
+pip install mujoco==4.2.0
 ```
 
 以後の手順はすべて、この`mujoco`フォルダで、venvを有効にした状態で行う。
@@ -82,7 +82,7 @@ python3 tests/check_model.py
 
 ```text
 Total: 763.0 g, centre of mass x -25.1, y 3.9, z 73.3 mm
-Straight, balanced: 1.000154 m, sideways 0.031 / < 0.5 mm/m
+Straight, balanced: 1.000155 m, sideways 0.032 / < 0.5 mm/m
 Straight: 1.000155 m, sideways 5.921 mm/m
 Turn: 1.00048 revolutions, drift 1.514 / < 10 mm
 Wall: first {'bumper_front'} / bumper_front, slide 3.0060 / 1–3.1 mm
@@ -170,7 +170,8 @@ OK
 | 症状 | 対処 |
 | --- | --- |
 | `No module named mujoco` | venvが有効になっていない。`source .venv/bin/activate`を実行する |
-| `No matching distribution found for mujoco==3.7.0` | Pythonが古い。3.10以上でvenvを作り直す |
+| `No matching distribution found for mujoco==4.2.0` | Pythonが古い。3.11以上でvenvを作り直す |
+| `Failed to build mujoco`など、ビルドの失敗 | MuJoCoがそのPythonに対応していない。2章の版のMuJoCoと、1章の版のPythonを使う |
 | `python3 -m venv`が失敗する（Ubuntu） | 2章の`sudo apt`の2行を実行してから、やり直す |
 | `No such file or directory`と出る、または何も表示されない | `mujoco`フォルダで実行しているか確かめる |
 | ウィンドウが開かない（Linux） | 画面のない環境では開けない。6章の確認だけを行う |
