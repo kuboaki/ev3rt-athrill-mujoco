@@ -15,7 +15,7 @@ EV3RT(TOPPERS/HRP3)実機アプリ（ライントレース＋荷台/バンパー
   Athrill（v850e2m ターゲット）上でビルド・実行できることを実証済み。
 - ✅ Athrill の VDEV（仮想デバイス）機構を使い、外部プロセスからセンサー値を注入し、モーター出力を読み取れることを実証済み。
 - ⬜ VDEV とHakoniwa PDU（MuJoCo側）を橋渡しする常駐プロセスは未実装（次の作業）。
-- ⬜ ロボットのMuJoCoモデル化（LEGO Studio → Blender → STL）は未着手。
+- ✅ ロボットのMuJoCoモデルとA1走行コースを作成し、静止・直進・旋回・バンパーの動作を確認済み（[手順書](mujoco/GUIDE.md)）。
 
 ## アーキテクチャ決定の経緯（詰まった点と教訓）
 
@@ -159,7 +159,7 @@ Athrill⇔Hakoniwa PDU 橋渡しプロセスの疎通確認用に選定した。
 1. VDEV の mmap ファイルを継続的に読み書きする常駐ブリッジプロセスを実装する。
 2. ブリッジプロセスを Hakoniwa PDU（`hakoniwa-core-pro`）に接続し、MuJoCo 側のロボットアセットと結合する
    （PDUのパターンは別プロジェクト `hakoniwa-mujoco-robots` の `libspikehat_pdu` を踏襲する）。
-3. ロボットのLEGO Studioモデル（`auto_transporter_model`）をBlender経由でSTL化し、MuJoCo用モデルを作成する。
+3. 走行体の質量と重心を実測し、[MuJoCoモデル](mujoco/README.md)に反映する（[手順書](mujoco/GUIDE.md)の8章）。
 4. Athrillのクロックをシム時間（MuJoCoステップ）に同期させる方式を検討する。VDEVのTX/RXヘッダに
    `micon_simtime`/`unity_simtime` という時刻交換フィールドが既にあるため、これを使えば実現できる見込み。
 

@@ -1,0 +1,15 @@
+<mujoco model="EV3 A1">
+  <include file="robot.xml" />
+  <asset>
+    <texture name="a1" type="2d" file="course/a1.png" />
+    <material name="paper" texture="a1" texuniform="false" texrepeat="1 1" specular="0" />
+  </asset>
+  <worldbody>
+    <light pos="0 0 1" dir="0 0 -1" directional="true" />
+    <body name="course" pos="0.0799999982 -0.248000002 0" quat="0 0 0 1">
+      <geom class="contact" name="floor" group="0" type="plane" size=".4205 .297 .01" material="paper" rgba="1 1 1 1" />
+      <geom class="contact" name="delivery" group="0" pos="-.055 .128 .08" size=".055 .01 .08" rgba=".18 .48 .24 1" />
+      <geom class="contact" name="garage" group="0" pos=".33 -.095 .08" size=".06 .01 .08" rgba=".18 .48 .24 1" />
+    </body>
+  </worldbody>
+</mujoco>

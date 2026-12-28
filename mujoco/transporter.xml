@@ -1,0 +1,7 @@
+<mujoco model="EV3 transporter">
+  <include file="robot.xml" />
+  <worldbody>
+    <light pos="0 -0.3 0.7" dir="0 0.3 -1" />
+    <geom name="floor" class="contact" group="0" type="plane" size="1 1 .01" rgba=".8 .8 .8 1" />
+  </worldbody>
+</mujoco>
