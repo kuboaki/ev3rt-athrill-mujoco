@@ -1,0 +1,123 @@
+<mujoco model="EV3 transporter">
+  <compiler angle="degree" inertiafromgeom="false" />
+  <option timestep="0.001" integrator="Euler" cone="elliptic" impratio="100" />
+  <default>
+    <geom group="1" type="mesh" contype="0" conaffinity="0" mass="0" />
+    <joint solreffriction="0.002 1" solimpfriction="0.9999 0.9999 0.001" solreflimit="0.002 1" solimplimit="0.99 0.999 0.001" />
+    <motor gear="1" ctrllimited="true" ctrlrange="-0.5 0.5" />
+    <default class="contact">
+      <geom type="box" group="3" contype="1" conaffinity="1" rgba="0 0 0 0" condim="3" friction="1 0 0" solref="0.01 1" solimp="0.99 0.999 0.001" />
+    </default>
+  </default>
+  <asset>
+    <mesh inertia="shell" name="bumper_00" file="meshes/bumper_00.obj" />
+    <mesh inertia="shell" name="bumper_01" file="meshes/bumper_01.obj" />
+    <mesh inertia="shell" name="bumper_02" file="meshes/bumper_02.obj" />
+    <mesh inertia="shell" name="bumper_03" file="meshes/bumper_03.obj" />
+    <mesh inertia="shell" name="bumper_04" file="meshes/bumper_04.obj" />
+    <mesh inertia="shell" name="bumper_06" file="meshes/bumper_06.obj" />
+    <mesh inertia="shell" name="bumper_07" file="meshes/bumper_07.obj" />
+    <mesh inertia="shell" name="ev3_00" file="meshes/ev3_00.obj" />
+    <mesh inertia="shell" name="ev3_01" file="meshes/ev3_01.obj" />
+    <mesh inertia="shell" name="ev3_02" file="meshes/ev3_02.obj" />
+    <mesh inertia="shell" name="ev3_03" file="meshes/ev3_03.obj" />
+    <mesh inertia="shell" name="ev3_04" file="meshes/ev3_04.obj" />
+    <mesh inertia="shell" name="ev3_05" file="meshes/ev3_05.obj" />
+    <mesh inertia="shell" name="ev3_06" file="meshes/ev3_06.obj" />
+    <mesh inertia="shell" name="ev3_07" file="meshes/ev3_07.obj" />
+    <mesh inertia="shell" name="ev3_08" file="meshes/ev3_08.obj" />
+    <mesh inertia="shell" name="ev3_09" file="meshes/ev3_09.obj" />
+    <mesh inertia="shell" name="ev3_10" file="meshes/ev3_10.obj" />
+    <mesh inertia="shell" name="ev3_11" file="meshes/ev3_11.obj" />
+    <mesh inertia="shell" name="ev3_12" file="meshes/ev3_12.obj" />
+    <mesh inertia="shell" name="ev3_13" file="meshes/ev3_13.obj" />
+    <mesh inertia="shell" name="ev3_14" file="meshes/ev3_14.obj" />
+    <mesh inertia="shell" name="ev3_15" file="meshes/ev3_15.obj" />
+    <mesh inertia="shell" name="ev3_16" file="meshes/ev3_16.obj" />
+    <mesh inertia="shell" name="ev3_17" file="meshes/ev3_17.obj" />
+    <mesh inertia="shell" name="ev3_18" file="meshes/ev3_18.obj" />
+    <mesh inertia="shell" name="ev3_19" file="meshes/ev3_19.obj" />
+    <mesh inertia="shell" name="left_00" file="meshes/left_00.obj" />
+    <mesh inertia="shell" name="left_01" file="meshes/left_01.obj" />
+    <mesh inertia="shell" name="left_04" file="meshes/left_04.obj" />
+    <mesh inertia="shell" name="left_06" file="meshes/left_06.obj" />
+    <mesh inertia="shell" name="right_00" file="meshes/right_00.obj" />
+    <mesh inertia="shell" name="right_01" file="meshes/right_01.obj" />
+    <mesh inertia="shell" name="right_04" file="meshes/right_04.obj" />
+    <mesh inertia="shell" name="right_06" file="meshes/right_06.obj" />
+  </asset>
+  <worldbody>
+    <body name="ev3" pos="0 0 0">
+      <!-- calculated from part masses, total set to the weighed robot -->
+      <inertial mass="0.68903" pos="-0.0329635090419 0.00252829763855 0.0785348352729" fullinertia="0.00160001888625 0.00207955786427 0.00187137218248 -4.73091227212e-05 -3.44300389883e-05 -9.83624220653e-05" />
+      <body name="bumper" pos="0 0 0">
+        <!-- calculated from part masses, total set to the weighed robot -->
+        <inertial mass="0.03605" pos="0.0892821665495 0.0346942029198 0.0432037623509" fullinertia="7.62874929781e-05 3.26050696416e-05 8.10812324242e-05 1.49003961412e-05 5.58384566833e-06 -1.22611139283e-05" />
+        <geom mesh="bumper_00" rgba="0.0472783610297 0.0980999739377 0.13195214306 1" />
+        <geom mesh="bumper_01" rgba="0.633458995942 0.629556336691 0.637363668015 1" />
+        <geom mesh="bumper_02" rgba="0.943365770383 0.795087493129 0.223147421839 1" />
+        <geom mesh="bumper_03" rgba="0.779187648471 0.121710368221 0.064787948593 1" />
+        <geom mesh="bumper_04" rgba="0.995945694152 0.995945694152 0.995945694152 1" />
+        <geom mesh="bumper_06" rgba="0.418354568238 0.42590222018 0.403293414454 1" />
+        <geom mesh="bumper_07" rgba="0 0.332418080514 0.739557203421 1" />
+        <joint name="bumper_slide" type="slide" axis="-1 0 0" limited="true" range="0 0.003" stiffness="80" damping="1.5" springref="-0.003" />
+        <geom class="contact" name="bumper_front" pos="0.113470000267 0.00200000009499 0.0250000003725" size=".006 .065 .008" />
+        <geom class="contact" name="bumper_left" pos="0.106 0.078500000095 0.0275" size=".006 .014 .008" euler="0 0 35" />
+        <geom class="contact" name="bumper_right" pos="0.106 -0.074499999905 0.0275" size=".006 .014 .008" euler="0 0 -35" />
+        <site name="bumper" pos="0.119470000267 0.00200000009499 0.0250000003725" size=".001" />
+      </body>
+      <body name="right" pos="-1.52357417747e-05 -0.0598504875181 0.0279602509927">
+        <!-- calculated from part masses, total set to the weighed robot -->
+        <inertial mass="0.02471" pos="0.000169771735435 0.0003266102511 -2.91669288704e-08" fullinertia="7.28325271187e-06 1.01404339561e-05 7.3361099453e-06 5.37385788241e-08 1.63338161179e-13 3.02407562275e-13" />
+        <geom mesh="right_00" rgba="0.0472783610297 0.0980999739377 0.13195214306 1" />
+        <geom mesh="right_01" rgba="0.633458995942 0.629556336691 0.637363668015 1" />
+        <geom mesh="right_04" rgba="0.995945694152 0.995945694152 0.995945694152 1" />
+        <geom mesh="right_06" rgba="0.418354568238 0.42590222018 0.403293414454 1" />
+        <joint name="motor_c" type="hinge" axis="0 1 0" armature="0.001" damping="0.01" frictionloss="0.015517241379310345" />
+        <geom class="contact" name="right_tyre" type="ellipsoid" size="0.027959999904 0.0139600002577 0.027959999904" />
+      </body>
+      <body name="left" pos="1.52391109711e-05 0.0598505104346 0.0279600007486">
+        <!-- calculated from part masses, total set to the weighed robot -->
+        <inertial mass="0.02471" pos="0.000169930757825 -0.000321691661156 5.94736037825e-08" fullinertia="7.28061304332e-06 1.01404356953e-05 7.33347201581e-06 -5.39070587412e-08 -3.22869207751e-13 5.63701548411e-13" />
+        <geom mesh="left_00" rgba="0.0472783610297 0.0980999739377 0.13195214306 1" />
+        <geom mesh="left_01" rgba="0.633458995942 0.629556336691 0.637363668015 1" />
+        <geom mesh="left_04" rgba="0.995945694152 0.995945694152 0.995945694152 1" />
+        <geom mesh="left_06" rgba="0.418354568238 0.42590222018 0.403293414454 1" />
+        <joint name="motor_a" type="hinge" axis="0 1 0" armature="0.001" damping="0.01" frictionloss="0.015517241379310345" />
+        <geom class="contact" name="left_tyre" type="ellipsoid" size="0.027959999904 0.0139600002577 0.027959999904" />
+      </body>
+      <freejoint name="base_free" />
+      <geom mesh="ev3_00" rgba="0.0472783610297 0.0980999739377 0.13195214306 1" />
+      <geom mesh="ev3_01" rgba="0.633458995942 0.629556336691 0.637363668015 1" />
+      <geom mesh="ev3_02" rgba="0.943365770383 0.795087493129 0.223147421839 1" />
+      <geom mesh="ev3_03" rgba="0.779187648471 0.121710368221 0.064787948593 1" />
+      <geom mesh="ev3_04" rgba="0.995945694152 0.995945694152 0.995945694152 1" />
+      <geom mesh="ev3_05" rgba="0.887013736859 0.795087493129 0.610073501225 1" />
+      <geom mesh="ev3_06" rgba="0.418354568238 0.42590222018 0.403293414454 1" />
+      <geom mesh="ev3_07" rgba="0 0.332418080514 0.739557203421 1" />
+      <geom mesh="ev3_08" rgba="0.895046223423 0.882999755943 0.870966990658 1" />
+      <geom mesh="ev3_09" rgba="0.72375386222 0.637363737787 0.244702846998 1" />
+      <geom mesh="ev3_10" rgba="0.983790835297 0.983790835297 0.983790835297 1" />
+      <geom mesh="ev3_11" rgba="0.811013874928 0.811013874928 0.811013874928 1" />
+      <geom mesh="ev3_12" rgba="0.295600766114 0.613965962535 0.291939237396 1" />
+      <geom mesh="ev3_13" rgba="0.696167523672 0.814999575022 0.882999755943 1" />
+      <geom mesh="ev3_14" rgba="0.762049258716 0.762049258716 0.762049258716 1" />
+      <geom mesh="ev3_15" rgba="0.15263184354 0.463804785106 0.259162515401 1" />
+      <geom mesh="ev3_16" rgba="0.779187648471 0.121710368221 0.064787948593 1" />
+      <geom mesh="ev3_17" rgba="0.751428174646 0.846943095058 0.71192021494 1" />
+      <geom mesh="ev3_18" rgba="0.159579002708 0.471417078018 0.248311243969 1" />
+      <geom mesh="ev3_19" rgba="0.759350885294 0 0.163062130981 1" />
+      <geom class="contact" name="caster" type="sphere" pos="-0.103984163169 -0.000296887948332 0.00895999962106" size="0.00895999962106" condim="1" priority="1" friction="0 0 0" />
+      <geom class="contact" name="chassis" pos="-0.036 0 0.07" size="0.059 0.044 0.054" />
+      <geom class="contact" name="carrier" pos="-0.037 0.069 0.15" size="0.057 0.028 0.026" />
+      <geom class="contact" name="colour_sensor" pos="0.0716 -0.0559 0.0262" size="0.0156 0.012 0.0198" />
+      <site name="colour" pos="0.0799999982119 -0.0560000017285 0.00639999983832" zaxis="0 0 -1" size=".001" />
+      <site name="ultrasonic" pos="-0.0555999986827 -0.0759999975562 0.131600007415" xyaxes="0 -1 0 0 0 -1" size=".001" />
+      <site name="gyro" pos="0 0 0.02796" size=".001" />
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="motor_a" joint="motor_a" />
+    <motor name="motor_c" joint="motor_c" />
+  </actuator>
+</mujoco>
