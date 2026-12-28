@@ -43,7 +43,7 @@ pip install mujoco==4.2.0
 ## 3. 走行体を開く
 
 ```bash
-python3 -m mujoco.viewer --mjcf=transporter.xml
+python3 -m mujoco.viewer --mjcf="$PWD/transporter.xml"
 ```
 
 ウィンドウが開き、床の上に走行体が立つ。
@@ -60,7 +60,7 @@ python3 -m mujoco.viewer --mjcf=transporter.xml
 ## 4. A1コースを開く
 
 ```bash
-python3 -m mujoco.viewer --mjcf=a1_course.xml
+python3 -m mujoco.viewer --mjcf="$PWD/a1_course.xml"
 ```
 
 ## 5. 見えるもの
@@ -174,4 +174,5 @@ OK
 | `Failed to build mujoco`など、ビルドの失敗 | MuJoCoがそのPythonに対応していない。2章の版のMuJoCoと、1章の版のPythonを使う |
 | `python3 -m venv`が失敗する（Ubuntu） | 2章の`sudo apt`の2行を実行してから、やり直す |
 | `No such file or directory`と出る、または何も表示されない | `mujoco`フォルダで実行しているか確かめる |
+| `Error opening file`と出て、モデルが表示されない（macOS） | MuJoCoのウィンドウを開くと、作業フォルダが変わることがある。`--mjcf="$PWD/transporter.xml"`のように、`$PWD/`を付けて指定する |
 | ウィンドウが開かない（Linux） | 画面のない環境では開けない。6章の確認だけを行う |

@@ -10,8 +10,8 @@
 このディレクトリで実行する。MuJoCo 4.2.0で動作確認済み。
 
 ```bash
-python3 -m mujoco.viewer --mjcf=transporter.xml
-python3 -m mujoco.viewer --mjcf=a1_course.xml
+python3 -m mujoco.viewer --mjcf="$PWD/transporter.xml"
+python3 -m mujoco.viewer --mjcf="$PWD/a1_course.xml"
 ```
 
 `robot.xml`は走行体単体。`transporter.xml`は床と照明を追加したもの。
