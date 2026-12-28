@@ -1,0 +1,4 @@
+{
+  "spec": {"joint_name": "cargo_tray_hinge", "type": "torque", "limit": {"effort": 0.5}},
+  "mjcf_binding": {"actuator_name": "cargo_finger"}
+}

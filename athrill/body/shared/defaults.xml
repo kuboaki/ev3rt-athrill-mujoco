@@ -1,0 +1,39 @@
+<mujocoinclude>
+  <!-- Estimated solver and contact settings. Friction loss is kt times idle current. -->
+  <option timestep="0.001" integrator="Euler" cone="elliptic" impratio="100"/>
+  <compiler angle="degree" inertiafromgeom="false"/>
+  <default>
+    <geom group="1" type="box" contype="0" conaffinity="0" rgba="0.87 0.89 0.91 1"/>
+    <joint solreffriction="0.002 1" solimpfriction="0.9999 0.9999 0.001"
+           solreflimit="0.002 1" solimplimit="0.99 0.999 0.001"/>
+    <motor gear="1" ctrllimited="true" ctrlrange="-0.5 0.5"/>
+    <default class="large">
+      <!-- armature: rotor and gears of the motor as felt at its output, in kg m2 (rotor times gear
+           ratio squared). Measured by others on four EV3 large motors, from the speeding-up time without
+           load: https://thingsdaq.org/2022/08/26/dc-motor-characterization-2-of-2/
+           The wheel with its tyre is not in it: it has its own inertia in robot.xml, 0.00001 kg m2.
+           With gear play this must be at least 0.0001. -->
+      <joint frictionloss="0.015517241379310345" armature="0.0014"/>
+    </default>
+    <default class="play">
+      <!-- Play between motor and wheel, used in robot.xml. Almost no friction of its own. -->
+      <joint axis="0 1 0" limited="true" armature="0" frictionloss="0" damping="0.00001"/>
+    </default>
+    <default class="medium">
+      <joint frictionloss="0.016666666666666666"/>
+    </default>
+    <default class="contact">
+      <geom contype="1" conaffinity="1" rgba="0 0 0 0" condim="3"
+            friction="1 0 0" solref="0.01 1" solimp="0.99 0.999 0.001"/>
+    </default>
+    <default class="tray">
+      <geom contype="1" conaffinity="1" condim="4" friction="0.35 0.005 0.0001" solref="0.004 1"/>
+    </default>
+    <default class="tyre">
+      <geom type="cylinder" zaxis="0 1 0" rgba="0.12 0.13 0.15 1"/>
+    </default>
+    <default class="rim">
+      <geom type="cylinder" zaxis="0 1 0" rgba="0.78 0.81 0.85 1"/>
+    </default>
+  </default>
+</mujocoinclude>

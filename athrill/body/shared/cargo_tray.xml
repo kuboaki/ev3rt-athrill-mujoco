@@ -1,0 +1,17 @@
+<mujocoinclude>
+  <!-- A lever on an axle at its front end; x runs along the tray. The button under it, 28 mm behind the
+       axle, carries the 27 g tray with 0.6 N, and with a 23 g cargo 1.1 N.
+       Damping and friction of the axle are estimates.
+       Outer dimensions of the parts as in robot.xml. -->
+  <joint name="cargo_tray_hinge" type="hinge" axis="0 -1 0" range="-7 10" damping="0.002" frictionloss="0.001"/>
+  <inertial mass="0.02684" pos="-0.0601463 -0.00012 0.00560079" fullinertia="9.39628e-06 1.923e-05 2.49537e-05 -5.44498e-08 7.44415e-07 2.08618e-08"/>
+  <!-- Floor, rear posts, front bar and side plates. -->
+  <geom class="tray" pos="-0.05195 -5e-05 -5e-05" size="0.05555 0.02395 0.00355" rgba="0.62 0.64 0.66 1"/>
+  <geom class="tray" pos="-0.10365 0.01195 0.0115" size="0.00385 0.00395 0.008" rgba="0.10 0.32 0.62 1"/>
+  <geom class="tray" pos="-0.10365 -0.01205 0.0115" size="0.00385 0.00395 0.008" rgba="0.10 0.32 0.62 1"/>
+  <geom class="tray" pos="-0.03035 -0.00035 0.01275" size="0.00225 0.02795 0.00225" rgba="0.13 0.14 0.15 1"/>
+  <geom class="tray" pos="-0.07995 0.02645 0.01595" size="0.01155 0.00195 0.01955" rgba="0.13 0.14 0.15 1"/>
+  <geom class="tray" pos="-0.04325 0.02645 0.02055" size="0.01645 0.00195 0.01475" rgba="0.13 0.14 0.15 1"/>
+  <geom class="tray" pos="-0.07995 -0.0269 0.01595" size="0.01155 0.002 0.01955" rgba="0.13 0.14 0.15 1"/>
+  <geom class="tray" pos="-0.04325 -0.0269 0.02055" size="0.01645 0.002 0.01475" rgba="0.13 0.14 0.15 1"/>
+</mujocoinclude>

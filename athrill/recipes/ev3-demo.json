@@ -1,0 +1,10 @@
+{
+  "robot_runtime": "${DEPENDENCY:hakoniwa-robot-runtime}",
+  "mujoco_robots": "${DEPENDENCY:hakoniwa-mujoco-robots}",
+  "sensor_adapter": "${DEPENDENCY:hakoniwa-sensor-adapter}",
+  "sensor_adapter_airsim": "${DEPENDENCY:hakoniwa-sensor-adapter-airsim}",
+  "pdu_types": "${DEPENDENCY:hakoniwa-pdu-registry}/pdu/types",
+  "mujoco_root": "${FOUNDATION_ROOT}/mujoco",
+  "endpoint_prefix": "${FOUNDATION_INSTALL}",
+  "sensor_library": "${ENV:HAKONIWA_SENSOR_LIBRARY:-}"
+}

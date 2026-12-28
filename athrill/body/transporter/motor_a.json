@@ -1,0 +1,4 @@
+{
+  "spec": {"joint_name": "motor_a", "type": "velocity", "limit": {"velocity": 20}},
+  "mjcf_binding": {"actuator_name": "motor_a"}
+}

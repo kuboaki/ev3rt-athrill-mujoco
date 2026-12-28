@@ -1,0 +1,104 @@
+<mujocoinclude>
+  <!-- Boxes round the parts of the author's 3D model, auto_transporter_godot.glb in
+       github.com/kuboaki/ev3rt-athrill-godot: only outer dimensions in mm were taken from it.
+       Masses, centres of mass and inertias are summed over the parts with their published weights;
+       the brick has the rest of the 763 g weighed by the author. The centre of mass is the one
+       measured by the author, github.com/kuboaki/ev3rt-athrill-mujoco, mujoco/images: 32 mm behind the
+       axle, 4 mm left of the brick's middle. The parts alone give 25 and 4 mm. The difference is put on
+       the parts whose inside is not known: the brick with its battery and the cables 11.5 mm back, the
+       motors 10 mm back. Its height, 73 mm, is not measured. -->
+  <include file="../shared/defaults.xml"/>
+  <worldbody>
+    <body name="ev3">
+      <freejoint name="base_free"/>
+      <!-- Everything but the wheels, the tray and the two 1 g buttons.
+           All together 0.763 kg at (-32, 4, 73) mm without cargo. -->
+      <inertial mass="0.68474" pos="-0.0340142 0.00167123 0.0738808"
+                fullinertia="0.001496 0.00260913 0.00244149 -0.000207238 0.000120456 4.35039e-05"/>
+      <!-- Drive base: brick, motors, side beams and the rear ball in its housing. -->
+      <geom name="brick" pos="-0.032 0 0.098" size="0.056 0.036 0.0255" rgba="0.87 0.88 0.88 1"/>
+      <geom name="brick_contact" class="contact" pos="-0.032 0 0.098" size="0.056 0.036 0.0255"/>
+      <geom name="display" pos="-0.013 0 0.124" size="0.013 0.023 0.0006" rgba="0.24 0.28 0.18 1"/>
+      <geom name="motors" pos="-0.04195 0 0.04395" size="0.05355 0.0437 0.02755" rgba="0.62 0.64 0.66 1"/>
+      <geom name="motors_contact" class="contact" pos="-0.04195 0 0.04395" size="0.05355 0.0437 0.02755"/>
+      <geom name="right_beam" pos="0.0296 -0.0397 0.03595" size="0.0332 0.004 0.01955" rgba="0.13 0.14 0.15 1"/>
+      <geom name="right_beam_contact" class="contact" pos="0.0296 -0.0397 0.03595" size="0.0332 0.004 0.01955"/>
+      <geom name="left_beam" pos="0.0296 0.0397 0.03595" size="0.0332 0.004 0.01955" rgba="0.13 0.14 0.15 1"/>
+      <geom name="left_beam_contact" class="contact" pos="0.0296 0.0397 0.03595" size="0.0332 0.004 0.01955"/>
+      <geom name="rear" pos="-0.0958 0 0.027" size="0.0198 0.036 0.005" rgba="0.13 0.14 0.15 1"/>
+      <geom name="rear_contact" class="contact" pos="-0.0958 0 0.027" size="0.0198 0.036 0.005"/>
+      <!-- 104 mm behind the axle. The 17.9 mm ball itself, smooth steel, without friction. -->
+      <geom name="ball" type="sphere" pos="-0.104 0 0.00895" size="0.00895" class="contact"
+            priority="1" condim="1" rgba="0.48 0.55 0.56 1"/>
+      <!-- The robot has no gyro of its own: this one is an addition, on the brick. -->
+      <site name="gyro" pos="-0.032 0 0.1235" size="0.001"/>
+      <!-- Sonar, looking out to the right. Its face is 56 mm behind the axle and 132 mm high. -->
+      <body name="sonar_mount" pos="-0.0556 -0.076 0.1316" euler="0 0 -90">
+        <geom name="sonar_box" pos="-0.0242 0 0.004" size="0.0232 0.0275 0.0156" rgba="0.87 0.88 0.88 1"/>
+        <site name="ultrasonic" zaxis="1 0 0" size="0.001"/>
+      </body>
+      <geom name="sonar_mount" pos="-0.05565 -0.04425 0.11775" size="0.02755 0.00795 0.00575" rgba="0.13 0.14 0.15 1"/>
+      <!-- Colour sensor. The author measured its face at 6.4 mm, 80 mm ahead and 56 mm to the right. -->
+      <geom name="colour_box" pos="0.0715 -0.056 0.02615" size="0.0155 0.012 0.01975" rgba="0.87 0.88 0.88 1"/>
+      <geom name="colour_box_contact" class="contact" pos="0.0715 -0.056 0.02615" size="0.0155 0.012 0.01975"/>
+      <site name="colour" pos="0.08 -0.056 0.0064" zaxis="0 0 -1" size="0.003" rgba="0.8 0.1 0.1 1"/>
+      <!-- Bumper: its touch sensor and arms on the left, and the bar across the front. The real bar
+           turns on its arms; here it slides back. Its front is the robot's foremost part. -->
+      <geom name="bumper_sensor" pos="0.06535 0.0569 0.06645" size="0.02565 0.0201 0.01995" rgba="0.87 0.88 0.88 1"/>
+      <geom name="bumper_sensor_contact" class="contact" pos="0.06535 0.0569 0.06645" size="0.02565 0.0201 0.01995"/>
+      <body name="button" pos="0.1165 0.002 0.03">
+        <include file="../shared/bumper.xml"/>
+        <geom name="touch_bumper" class="contact" size="0.003 0.0894 0.0125" rgba="0.72 0.12 0.10 1"
+              solref="0.002 1" condim="1" priority="1"/>
+        <geom name="bumper_arm" pos="-0.0165 0.055 0.014" size="0.0135 0.012 0.026" rgba="0.13 0.14 0.15 1"/>
+      </body>
+      <!-- Tray on the left: two posts, a touch sensor standing upright, and the tray on its axle. -->
+      <geom name="tray_posts" pos="0.00945 0.05695 0.0962" size="0.01315 0.01195 0.0238" rgba="0.13 0.14 0.15 1"/>
+      <geom name="tray_posts_contact" class="contact" pos="0.00945 0.05695 0.0962" size="0.01315 0.01195 0.0238"/>
+      <geom name="cargo_sensor" pos="-0.01685 0.057 0.09975" size="0.01085 0.012 0.01925" rgba="0.87 0.88 0.88 1"/>
+      <geom name="cargo_sensor_contact" class="contact" pos="-0.01685 0.057 0.09975" size="0.01085 0.012 0.01925"/>
+      <body name="cargo_button" pos="-0.0161 0.0569 0.12405">
+        <include file="../shared/cargo_button.xml"/>
+      </body>
+      <body name="cargo_tray" pos="0.0126 0.069 0.1257" euler="0 10 0">
+        <include file="../shared/cargo_tray.xml"/>
+      </body>
+      <!-- Each wheel: the motor's joint, where its angle sensor sits, and the gear play between motor and
+           wheel. The play is not measured yet, so it is left out. To add it, take the line out of its
+           comment with half the play to each side, in degrees. -->
+      <body name="right_wheel" pos="0 -0.059 0.029">
+        <joint name="motor_c" class="large" axis="0 1 0"/>
+        <!-- <joint name="right_play" class="play" range="-2 2"/> -->
+        <inertial mass="0.02471" pos="0 0 0" diaginertia="0.0000073 0.0000101 0.0000073"/>
+        <geom class="tyre" size="0.029 0.0145"/>
+        <geom class="rim" size="0.0216 0.0146" rgba="0.62 0.64 0.66 1"/>
+        <geom name="right_contact" class="contact" type="ellipsoid" size="0.029 0.0145 0.029"/>
+      </body>
+      <body name="left_wheel" pos="0 0.059 0.029">
+        <joint name="motor_a" class="large" axis="0 1 0"/>
+        <!-- <joint name="left_play" class="play" range="-2 2"/> -->
+        <inertial mass="0.02471" pos="0 0 0" diaginertia="0.0000073 0.0000101 0.0000073"/>
+        <geom class="tyre" size="0.029 0.0145"/>
+        <geom class="rim" size="0.0216 0.0146" rgba="0.62 0.64 0.66 1"/>
+        <geom name="left_contact" class="contact" type="ellipsoid" size="0.029 0.0145 0.029"/>
+      </body>
+    </body>
+    <!-- The author's 23 g box, waiting beside the robot. Loaded, it lies loose on the tray. -->
+    <body name="cargo" pos="-0.1 0.25 0.01996">
+      <freejoint name="cargo_free"/>
+      <include file="../shared/cargo.xml"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <!-- Ports of the robot's own program: A left, C right. The target is the speed at which
+         the voltage at the motor and its back EMF are equal: duty * battery / ke.
+         kv = kt * ke / R in N m s/rad: R 5 ohm, kt 0.2586 N m/A, ke 0.4747 V s/rad.
+         The force range is the current limit. Friction is the joint's frictionloss. -->
+    <velocity name="motor_a" joint="motor_a" kv="0.024555334077035283"
+              ctrllimited="true" ctrlrange="-20 20" forcelimited="true" forcerange="-0.5 0.5"/>
+    <velocity name="motor_c" joint="motor_c" kv="0.024555334077035283"
+              ctrllimited="true" ctrlrange="-20 20" forcelimited="true" forcerange="-0.5 0.5"/>
+    <!-- A finger pressing on the tray where the cargo lies, 69 mm behind the axle, in N. -->
+    <motor name="cargo_finger" joint="cargo_tray_hinge" gear="0.0693"/>
+  </actuator>
+</mujocoinclude>

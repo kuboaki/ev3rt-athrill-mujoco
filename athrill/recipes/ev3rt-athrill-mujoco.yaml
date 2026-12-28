@@ -1,0 +1,339 @@
+id: ev3rt-athrill-mujoco
+title: Your EV3RT Program on an Emulated EV3 in MuJoCo
+recipe_version: 0.1
+goal:
+  user_request: Run my EV3RT program on an emulated EV3 and see how it drives a robot in MuJoCo.
+  description: Watch the EV3 display and the robot. Repeat the same inputs and compare the traces and display pictures.
+feasibility:
+  status: feasible
+  confidence: high
+  rationale:
+    - Athrill boots an ARM kernel on the EV3 board. The board plugin connects its ports to the robot runtime.
+    - The runtime needs a colour camera implementation that the user must supply.
+validation:
+  status: partially_verified
+  summary: Every step passed in a new Workspace on macOS arm64, with a person who loaded and unloaded the cargo in the window. Linux is not tested.
+  steps:
+    - id: macos
+      status: verified
+      evidence:
+        - source: local-e2e
+          date: 2026-12-29
+          description: Plan, configure, build and install in a new folder, with every source from GitHub at the pinned commits. Check gave the trace SHA-1 values of athrill/README.md, with timed inputs and with the example clicks. Launch without the window, waiting for a viewer and with replayed clicks. Ctrl+C left no process.
+    - id: window
+      status: verified
+      evidence:
+        - source: local-e2e
+          date: 2026-12-29
+          description: Launch on macOS arm64 with the window and sound. A person loaded and unloaded the cargo by double-clicks, twice while the robot was moving. The robot waited, went on after reloading and reached the garage. All six clicks were recorded.
+    - {id: linux, status: not_tested, evidence: []}
+constraints: [local-simulation-only, user-supplied-kernel]
+target_environment:
+  required_for: executable-demo
+  status: specified
+  os: macOS | Linux
+  architecture: arm64 | x86_64
+  execution_mode: native
+  runtimes:
+    - {name: Python, version: "3.12", required: true, path: work/foundation/install/python}
+    - {name: CMake, version: "3.24+", required: true, path: host}
+    - {name: C and C++20 compilers, version: current, required: true, path: host}
+execution_environment:
+  required_for: executable-demo
+  status: specified
+  workspace: {mode: managed}
+  os: macOS | Linux
+  architecture: arm64 | x86_64
+  execution_mode: native
+  gui: {required: false, status: optional}
+  shared_memory: {required: false, access: not-used}
+  python:
+    environment: foundation-venv
+    path: work/foundation/install/python
+    version: "3.12"
+    hakopy_available: not-required
+  hakoniwa:
+    install_prefix: work/foundation/install
+    recipe_install_prefix: work/recipes/ev3rt-athrill-mujoco/install
+    hako_cmd_access: not-required
+  notes:
+    - The window needs a display. Set EV3_WINDOW=0 to skip it. The check runs without a window or VNC.
+    - The Endpoint builds without Core. Foundation also lists Core Pro for the Python Launcher.
+foundation_contract:
+  mode: required
+  reason: Foundation supplies Python, the Launcher and the Endpoint library for the state link.
+foundation_requirements:
+  hakoniwa-core-pro:
+    source: {revision: ae511704f558699a454bb8cf3e31ec9265391779}
+  hakoniwa-pdu-python:
+    source: {revision: d248c82ed6c274bd1b422d2ec3674ef90407f50c}
+    capabilities:
+      hako_launcher: true
+  hakoniwa-pdu-endpoint:
+    source: {revision: ae07b0a19a49743c30a902cbbdb0fb30f4763c8c}
+    capabilities:
+      hakoniwa_core: false
+runtime_dependencies:
+  mujoco:
+    version_file: ../hakoniwa-robot-runtime/MUJOCO_VERSION.txt
+    purposes: [physics]
+recipe_local_requirements_schema_version: 2
+recipe_local_requirements:
+  athrill:
+    root: {default_path: ../athrill, override_env: ATHRILL_ROOT, relative_to: recipe_repository}
+    source: {type: git, url: "https://github.com/toppers/athrill.git", revision: d5cd84d58bdfded09b1f75a004dabce2e424046e}
+    required_artifacts:
+      - {path: cmake/AthrillCore.cmake, kind: file}
+  libyaml:
+    root: {default_path: ../libyaml, override_env: LIBYAML_ROOT, relative_to: recipe_repository}
+    source: {type: git, url: "https://github.com/yaml/libyaml.git", revision: 1ebd83d894d4fc476a23977e85a2164c28aadf6b}
+    required_artifacts:
+      - {path: include/yaml.h, kind: file}
+  athrill-arm-common:
+    root: {default_path: ../athrill-arm-common, override_env: ATHRILL_ARM_COMMON_ROOT, relative_to: recipe_repository}
+    source: {type: git, url: "https://github.com/hakoniwalab/athrill-arm-common.git", revision: 83a26b62db01d87c1fea5fba2ca4c30bc0903d7d}
+    required_artifacts:
+      - {path: include/arm_common/arm_v5_mmu.h, kind: file}
+  athrill-device:
+    root: {default_path: ../athrill-device, override_env: ATHRILL_DEVICE_ROOT, relative_to: recipe_repository}
+    source: {type: git, url: "https://github.com/hakoniwalab/athrill-device.git", revision: acb352c1642dfd07e87d37ed134b7655ac0e724a}
+    required_artifacts:
+      - {path: include/athrill_device_if.h, kind: file}
+      - {path: boards/lego-ev3/ev3.dtb, kind: file}
+      - {path: board/ev3/src/ev3_body.c, kind: file}
+  hakoniwa-pdu-registry:
+    root: {default_path: ../hakoniwa-pdu-registry, override_env: HAKONIWA_PDU_REGISTRY_ROOT, relative_to: recipe_repository}
+    source: {type: git, url: "https://github.com/hakoniwalab/hakoniwa-pdu-registry.git", revision: adb19a722a295fef6167217beaa6b2ec014e1380}
+    required_artifacts:
+      - {path: pdu/types/sensor_msgs/pdu_cpptype_conv_JointState.hpp, kind: file}
+  hakoniwa-sensor-adapter:
+    root: {default_path: ../hakoniwa-sensor-adapter, override_env: HAKONIWA_SENSOR_ADAPTER_ROOT, relative_to: recipe_repository}
+    source: {type: git, url: "https://github.com/hakoniwalab/hakoniwa-sensor-adapter.git", revision: 3e47d8370bd9ce0d304b96cf074a83bd76aeaee3}
+    required_artifacts:
+      - {path: cmake/HakoniwaSensorAdapterImplementationLibrary.cmake, kind: file}
+  hakoniwa-sensor-adapter-airsim:
+    root: {default_path: ../hakoniwa-sensor-adapter-airsim, override_env: HAKONIWA_SENSOR_ADAPTER_AIRSIM_ROOT, relative_to: recipe_repository}
+    source: {type: git, url: "https://github.com/hakoniwalab/hakoniwa-sensor-adapter-airsim.git", revision: 5b80d7a70706b7b495bbb2f431d4a883a5e33fce}
+    required_artifacts:
+      - {path: src/airsim_implementation.cpp, kind: file}
+  hakoniwa-mujoco-robots:
+    root: {default_path: ../hakoniwa-mujoco-robots, override_env: HAKONIWA_MUJOCO_ROBOTS_ROOT, relative_to: recipe_repository}
+    source:
+      type: git
+      url: https://github.com/hakoniwalab/hakoniwa-mujoco-robots.git
+      revision: 609185a6355a4ffae5482de0cbda042d23a4605c
+      submodules: [thirdparty/nolman]
+    required_artifacts:
+      - {path: src/physics/physics_impl.hpp, kind: file}
+      - {path: thirdparty/nolman/single_include/nlohmann/json.hpp, kind: file}
+  hakoniwa-robot-runtime:
+    root: {default_path: ../hakoniwa-robot-runtime, override_env: HAKO_ROBOT_RUNTIME_SOURCE, relative_to: recipe_repository}
+    source: {type: git, url: "https://github.com/hakoniwalab/hakoniwa-robot-runtime.git", revision: 63c682af643171d9082f00c0ba79168eaeefdbf3}
+    build:
+      contract: hako_cli
+    required_artifacts:
+      - {path: tools/hako.py, kind: file}
+      - {path: MUJOCO_VERSION.txt, kind: file}
+      - {path: "lib/libhakoniwa_robot_runtime${NATIVE_SHARED_LIBRARY_SUFFIX}", kind: file, phase: installed}
+      - {path: lib/cmake/hakoniwa_robot_runtime/hakoniwa_robot_runtime-config.cmake, kind: file, phase: installed}
+  ev3-demo:
+    root: {default_path: athrill, override_env: EV3_DEMO_ROOT, relative_to: recipe_repository}
+    source: {type: local}
+    build:
+      contract: hako_cli
+      recipe_config: athrill/recipes/ev3-demo.json
+      requires_installed: [hakoniwa-robot-runtime]
+    required_artifacts:
+      - {path: tools/hako.py, kind: file}
+      - {path: tools/ev3.py, kind: file}
+      - {path: course/a1/manifest.json, kind: file}
+      - {path: window/window.json, kind: file}
+      - {path: config/device.txt, kind: file}
+      - {path: bin/ev3-robot-window, kind: executable, phase: installed}
+      - {path: share/ev3rt-athrill-mujoco/athrill/course/a1/manifest.json, kind: file, phase: installed}
+      - {path: share/ev3rt-athrill-mujoco/athrill/window/window.json, kind: file, phase: installed}
+      - {path: share/ev3rt-athrill-mujoco/athrill/body/transporter/link/states.json, kind: file, phase: installed}
+      - {path: share/ev3rt-athrill-mujoco/athrill/click/link/click_sender.json, kind: file, phase: installed}
+      - {path: share/ev3rt-athrill-mujoco/athrill/body/transporter/libraries/airsim.so, kind: file, phase: installed}
+      - {path: share/ev3rt-athrill-mujoco/athrill/body/transporter/libraries/hakoniwa.so, kind: file, phase: installed}
+  athrill-target-arm926:
+    root: {default_path: ../athrill-target-arm926, override_env: ATHRILL_TARGET_ARM926_ROOT, relative_to: recipe_repository}
+    source: {type: git, url: "https://github.com/hakoniwalab/athrill-target-arm926.git", revision: 37eb6454c962cd8c35322dd09ebcbd3a92df760b}
+    build:
+      contract: hako_cli
+      recipe_config: athrill/recipes/athrill-target-arm926.yaml
+      requires_installed: [hakoniwa-robot-runtime, ev3-demo]
+    required_artifacts:
+      - {path: tools/hako.py, kind: file}
+      - {path: tools/boot.py, kind: file}
+      - {path: bin/athrill3-arm926, kind: executable, phase: installed}
+      - {path: bin/athrill3-arm926-boot, kind: executable, phase: installed}
+      - {path: lib/athrill_ev3.so, kind: file, phase: installed}
+recipe_runtime_schema_version: 1
+recipe_runtime:
+  environment:
+    HAKO_FOUNDATION_PYTHON: ${FOUNDATION_PYTHON}
+    HAKO_RECIPE_REPOSITORY: ${RECIPE_REPOSITORY}
+    EV3_INSTALL: ${RECIPE_INSTALL}
+    ATHRILL_DEVICE_ROOT: ${DEPENDENCY:athrill-device}
+  workflow:
+    prepare_launch:
+      - ${FOUNDATION_PYTHON}
+      - ${RECIPE_REPOSITORY}/athrill/tools/ev3.py
+      - prepare
+      - ${RECIPE_SESSION}
+    session_environment:
+      EV3_SESSION: ${RECIPE_SESSION}
+  launcher:
+    template: athrill/recipes/launcher.json
+    output: config/launcher.json
+    mode: activate-only
+    enabled_if_env: EV3RT_IMAGE
+agency_boundary:
+  agent_actions:
+    - id: simulate
+      description: Run the local simulation and compare recordings.
+      autonomous: true
+      preconditions: [user_requested_execution, local-simulation-only]
+  human_decisions:
+    - id: assess_program
+      description: Decide whether the program behaved as intended.
+  human_actions:
+    - id: supply_inputs
+      description: Supply the kernel and sensor library under their own licences.
+  required_permissions: [local-process-execution, permission-to-use-supplied-files]
+components:
+  - {id: hakoniwa-pdu-python, roles: [control_plane]}
+  - {id: hakoniwa-pdu-endpoint, roles: [communication_infrastructure]}
+  - {id: hakoniwa-pdu-registry, roles: [registry]}
+  - {id: hakoniwa-robot-runtime, roles: [physics_runtime, visualizer]}
+  - {id: hakoniwa-mujoco-robots, roles: [physics_runtime]}
+  - {id: athrill-device, roles: [integration_boundary]}
+  - {id: athrill-target-arm926, roles: [simulation_core]}
+connections:
+  - from: athrill-target-arm926
+    to: athrill-device
+    interface: EV3 board and device plugin
+    contract:
+      status: verified
+      requires: [ev3.dtb, athrill_ev3.so, device.txt]
+  - from: athrill-device
+    to: hakoniwa-robot-runtime
+    interface: Embedded runtime C API
+    contract:
+      status: verified
+      requires: [manifest.json, motor_a, motor_c, bumper, cargo_button, colour, sonar, body/ev3]
+  - from: hakoniwa-robot-runtime
+    to: hakoniwa-mujoco-robots
+    interface: MuJoCo physics headers
+    contract:
+      status: verified
+      requires: [physics/physics_impl.hpp, MuJoCo SDK]
+  - from: hakoniwa-robot-runtime
+    to: hakoniwa-pdu-endpoint
+    interface: State link to the robot window
+    contract:
+      status: verified
+      requires: [states.json, receiver.json, sender.json]
+  - from: hakoniwa-pdu-endpoint
+    to: hakoniwa-robot-runtime
+    interface: Click input to the EV3 cargo controller
+    contract:
+      status: verified
+      requires: [clicks.json, click_receiver.json, click_sender.json]
+data_flow:
+  - EV3RT drives motors A and C. MuJoCo returns touch, colour and distance readings to the board.
+  - The board writes the trace. The runtime sends state to the window during launch.
+  - The EV3 display goes to VNC during launch and to PGM files during checks.
+time_model:
+  mode: fixed-step
+  notes:
+    - Athrill owns time. The board steps MuJoCo every 300000 clocks at 300 MHz.
+    - Launch follows real time. Checks run as fast as possible.
+artifact_sets: {}
+artifacts:
+  - id: course
+    kind: file
+    path: work/recipes/ev3rt-athrill-mujoco/install/share/ev3rt-athrill-mujoco/athrill/course/a1/manifest.json
+  - id: records
+    kind: directory
+    path: work/recipes/ev3rt-athrill-mujoco/runs
+platform_notes:
+  macos:
+    - Install the compiler tools, CMake, GLFW 3 and Boost headers. Use the system OpenGL framework.
+  linux:
+    - Install the compilers, CMake, libegl-dev, libgl-dev, libglfw3-dev and libboost-dev.
+missing_pieces:
+  - Windows is unsupported.
+demo:
+  prerequisites:
+    - Run from the Business Pack root. Keep the repositories beside this repository or export absolute root overrides. The MuJoCo version file comes from the runtime sibling.
+    - Install Ruby, C and C++20 compilers, CMake 3.24 or later, Boost headers, OpenGL and GLFW 3 for the window.
+    - Download the sensor binary under its own licence from https://github.com/hakoniwalab/hakoniwa-sensor-pro/releases/tag/v1.2.0 and set HAKONIWA_SENSOR_LIBRARY to lib/hakoniwa_sensor_pro.so. Keep it set for build and install.
+    - Build your own EV3RT image with the program inside. The image is not distributed with this Recipe. Set EV3RT_IMAGE to the kernel ELF or uImage.
+    - Optionally set EV3RT_SDCARD to a card image. Each run uses a fresh copy. The default is a blank FAT32 card.
+    - Set EV3_COURSE to use another manifest. The default is the installed A1 course.
+    - Set EV3_WINDOW=0 to skip the window, EV3_SOUND=1 to play the buzzer, or EV3_VNC_PORT to change the default port 5930.
+    - Set EV3_REPLAY to a recorded clicks.csv for launch. The EV3 starts without waiting for a VNC viewer and the centre button is pressed at 6 seconds.
+    - Use EV3_BUTTONS and EV3_COMMANDS to override timed inputs. Separate entries with commas. Use ms:label:down or ms:label:up for buttons and ms:actuator:mode:value for commands.
+  steps:
+    - id: enter
+      command: python tools/workspace.py enter
+      expected: Open a shell with the Workspace. Run the following steps in it.
+    - id: plan
+      command: python tools/recipe.py plan --recipe ../ev3rt-athrill-mujoco/athrill/recipes/ev3rt-athrill-mujoco.yaml
+      expected: Show ten pinned sources and the local EV3 demo.
+    - id: configure
+      command: python tools/recipe.py configure --recipe ../ev3rt-athrill-mujoco/athrill/recipes/ev3rt-athrill-mujoco.yaml
+      expected: Prepare Foundation and MuJoCo. Configure the robot runtime.
+    - id: build
+      command: python tools/recipe.py build --recipe ../ev3rt-athrill-mujoco/athrill/recipes/ev3rt-athrill-mujoco.yaml
+      expected: Install the runtime, build and install the EV3 composition, then build the ARM926 target.
+    - id: install
+      command: python tools/recipe.py install --recipe ../ev3rt-athrill-mujoco/athrill/recipes/ev3rt-athrill-mujoco.yaml
+      expected: Install the course, window, emulator and board plugin.
+    - id: launch
+      command: python tools/recipe.py launch --recipe ../ev3rt-athrill-mujoco/athrill/recipes/ev3rt-athrill-mujoco.yaml
+      expected: Connect a VNC viewer to 127.0.0.1 on port 5930. Press Enter between 4 and 15 seconds. Double-click the tray when the display asks for cargo. Double-click the cargo when the robot stops at the wall.
+    - id: check
+      command: |
+        source work/recipes/ev3rt-athrill-mujoco/activate
+        "$HAKO_FOUNDATION_PYTHON" "$HAKO_RECIPE_REPOSITORY/athrill/tools/ev3.py" check
+      expected: Run 70 simulated seconds without a window, VNC or sound. Use --runs 3 to compare three runs or --replay CSV to replay clicks.
+  observability:
+    - Each launch saves trace.csv, out.log, tones.csv, tones.wav and live clicks.csv in its session under runs.
+    - Check saves trace.csv, out.log and LCD pictures in runs/check/1 and subsequent numbered directories. It prints the trace SHA-1, row count, picture count and events.
+  cleanup:
+    owner: hakoniwa-launcher
+    provider: hakoniwa-pdu-python
+    mode: foreground
+    normal:
+      interactive: Press Ctrl+C in the launch terminal.
+      signal: SIGINT
+    expected_behavior:
+      - The Launcher stops both assets and the EV3 tool stops the emulator process group.
+    verification_checks:
+      - Confirm the emulator and window have exited and the VNC port is free.
+    cautions:
+      - Reusing a check directory replaces its trace, pictures and working card.
+expected_result: >
+  The EV3RT program drives the transporter in MuJoCo. A check passes when the emulator reaches the clock limit and repeated runs produce identical traces and LCD pictures.
+source_catalogs:
+  - {component_id: hakoniwa-pdu-python}
+  - {component_id: hakoniwa-pdu-endpoint}
+  - {component_id: hakoniwa-pdu-registry}
+  - {component_id: hakoniwa-robot-runtime}
+  - {component_id: hakoniwa-mujoco-robots}
+  - {component_id: athrill-device}
+  - {component_id: athrill-target-arm926}
+source_artifacts:
+  - {repository: toppers/athrill, path: cmake/AthrillCore.cmake, revision: d5cd84d58bdfded09b1f75a004dabce2e424046e}
+  - {repository: yaml/libyaml, path: include/yaml.h, revision: 1ebd83d894d4fc476a23977e85a2164c28aadf6b}
+  - {repository: hakoniwalab/athrill-arm-common, path: include/arm_common/arm_v5_mmu.h, revision: 83a26b62db01d87c1fea5fba2ca4c30bc0903d7d}
+  - {repository: hakoniwalab/athrill-device, path: board/ev3/src/ev3_body.c, revision: acb352c1642dfd07e87d37ed134b7655ac0e724a}
+  - {repository: hakoniwalab/hakoniwa-pdu-registry, path: pdu/types/sensor_msgs/pdu_cpptype_conv_JointState.hpp, revision: adb19a722a295fef6167217beaa6b2ec014e1380}
+  - {repository: hakoniwalab/hakoniwa-sensor-adapter, path: cmake/HakoniwaSensorAdapterImplementationLibrary.cmake, revision: 3e47d8370bd9ce0d304b96cf074a83bd76aeaee3}
+  - {repository: hakoniwalab/hakoniwa-sensor-adapter-airsim, path: src/airsim_implementation.cpp, revision: 5b80d7a70706b7b495bbb2f431d4a883a5e33fce}
+  - {repository: hakoniwalab/hakoniwa-mujoco-robots, path: src/physics/physics_impl.hpp, revision: 609185a6355a4ffae5482de0cbda042d23a4605c}
+  - {repository: hakoniwalab/hakoniwa-robot-runtime, path: tools/hako.py, revision: 63c682af643171d9082f00c0ba79168eaeefdbf3}
+  - {repository: hakoniwalab/athrill-target-arm926, path: tools/boot.py, revision: 37eb6454c962cd8c35322dd09ebcbd3a92df760b}

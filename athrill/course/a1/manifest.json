@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "name": "ev3-transporter",
+  "model": "model.xml",
+  "runtime_config": "../../body/shared/runtime.json",
+  "pdu_def": "../../body/transporter/link/pdu.json",
+  "endpoint": "../../body/transporter/link/sender.json",
+  "components": [
+    {
+      "id": "motor_a",
+      "kind": "actuator",
+      "type": "joint_velocity_actuator",
+      "config": "../../body/transporter/motor_a.json"
+    },
+    {
+      "id": "motor_c",
+      "kind": "actuator",
+      "type": "joint_velocity_actuator",
+      "config": "../../body/transporter/motor_c.json"
+    },
+    {
+      "id": "cargo_finger",
+      "kind": "actuator",
+      "type": "joint_torque_actuator",
+      "config": "../../body/shared/cargo_finger.json"
+    },
+    {
+      "id": "ev3-cargo",
+      "kind": "controller",
+      "type": "mirror_body",
+      "config": "../../body/transporter/cargo.json"
+    },
+    {
+      "id": "sensors",
+      "kind": "sensor",
+      "type": "sensor_instances",
+      "config": "../../body/transporter/sensors.json"
+    },
+    {
+      "id": "body",
+      "kind": "state_output",
+      "type": "multi_dof_joint_state",
+      "config": "../../body/transporter/body.json",
+      "pdu_robot": "ev3"
+    },
+    {
+      "id": "joints",
+      "kind": "state_output",
+      "type": "joint_state",
+      "config": "../../body/transporter/joints.json",
+      "pdu_robot": "ev3"
+    }
+  ]
+}

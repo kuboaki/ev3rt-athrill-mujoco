@@ -1,0 +1,6 @@
+{
+  "spec": {"frame_id": "world", "bodies": [{"name": "ev3"}, {"name": "cargo"}]},
+  "mjcf_binding": {"bodies": [{"name": "ev3", "mjcf_freejoint": "base_free"},
+                              {"name": "cargo", "mjcf_freejoint": "cargo_free"}]},
+  "pdu_config": {"pdu_name": "pose", "message_type": "sensor_msgs/MultiDOFJointState", "update_rate_hz": 50}
+}

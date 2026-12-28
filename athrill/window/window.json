@@ -1,0 +1,10 @@
+{
+  "model": "model.xml",
+  "endpoint": "../body/transporter/link/receiver.json",
+  "joint_states": [
+    {"robot": "ev3", "pdu": "joints", "joints": {"motor_a": "motor_a", "motor_c": "motor_c"}}
+  ],
+  "body_poses": [
+    {"robot": "ev3", "pdu": "pose", "bodies": {"ev3": "base_free", "cargo": "cargo_free"}}
+  ]
+}
