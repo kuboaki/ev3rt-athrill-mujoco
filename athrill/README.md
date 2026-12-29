@@ -8,11 +8,12 @@ CPU（ARM926EJ-S）とEV3の基板は[Athrill](https://github.com/toppers/athril
 
 ## 1. 用意するもの
 
-動作を確認したのはmacOS（Apple Silicon）。
+動作を確認したのはmacOS（Apple Silicon）。Linuxはx86_64のUbuntu 24.04でビルドとインストールまで確認し、走らせるのは未確認。
+x86_64ではAVXのあるCPUを使う（MuJoCoが使う。AVXのないエミュレーターでは落ちる）。
 
 | もの | 入手先 |
 | --- | --- |
-| Git、Ruby、Python 3.12、CMake 3.24以上、C++20のコンパイラ、GLFW 3、Boostのヘッダー | macOSは Xcode Command Line Tools と `brew install cmake glfw boost` |
+| Git、Ruby、Python 3.12、CMake 3.24以上、C++20のコンパイラ、GLFW 3、Boostのヘッダー | macOSは Xcode Command Line Tools と `brew install cmake glfw boost`。Ubuntuは `apt install git ruby python3-dev python3-venv build-essential cmake libegl-dev libgl-dev libglfw3-dev libboost-dev` |
 | Arm用のGCC（`arm-none-eabi-gcc`） | EV3RTのビルドに使う。10.2.1で確認 |
 | VNCのビューア | EV3の液晶とボタン |
 
