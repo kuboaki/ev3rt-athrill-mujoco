@@ -1,0 +1,4 @@
+{
+  "spec": {"joints": [{"name": "motor_a"}, {"name": "motor_c"}, {"name": "cargo_tray_hinge"}]},
+  "pdu_config": {"pdu_name": "joints", "message_type": "sensor_msgs/JointState", "update_rate_hz": 50}
+}

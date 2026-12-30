@@ -1,0 +1,7 @@
+{
+  "spec": {"mirror_id": "cargo"},
+  "mjcf_binding": {
+    "freejoint": "cargo_free",
+    "contact_bodies": [{"body_id": "cargo", "mjcf_freejoint": "cargo_free"}]
+  }
+}

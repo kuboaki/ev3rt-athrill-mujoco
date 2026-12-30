@@ -1,0 +1,6 @@
+<mujocoinclude>
+  <!-- Estimated 1 g button, 3 mm travel and 15 mN preload against the stop. -->
+  <joint name="bumper_slide" type="slide" axis="-1 0 0" range="0 0.003"
+         stiffness="100" springref="-0.00015" damping="0.5" solimplimit="0.9999 0.9999 0.001"/>
+  <inertial mass="0.001" pos="0 0 0" diaginertia="0.00000012 0.00000006 0.00000009"/>
+</mujocoinclude>

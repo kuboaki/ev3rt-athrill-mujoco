@@ -1,0 +1,14 @@
+{
+  "endpoint": "sender.json",
+  "update_rate_hz": 50,
+  "joint_states": [
+    {"robot": "ev3", "pdu": "joints", "joints": {
+      "motor_a": "motor_a", "motor_c": "motor_c", "cargo_tray_hinge": "cargo_finger"
+    }}
+  ],
+  "body_poses": [
+    {"robot": "ev3", "pdu": "pose", "frame_id": "world", "bodies": {
+      "ev3": "body/ev3", "cargo": "body/cargo"
+    }}
+  ]
+}

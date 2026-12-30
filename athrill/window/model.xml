@@ -1,0 +1,29 @@
+<mujoco model="EV3 transporter on A1, for the window only">
+  <!-- The look: meshes and drawing of ../../mujoco. The physics run on ../course/a1/model.xml. -->
+  <include file="../../mujoco/robot.xml"/>
+  <compiler meshdir="../../mujoco"/>
+  <visual>
+    <global offwidth="1280" offheight="800" fovy="30"/>
+    <quality shadowsize="4096"/>
+    <headlight ambient="0.3 0.3 0.3" diffuse="0.25 0.25 0.25" specular="0 0 0"/>
+  </visual>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.93 0.95 0.97" rgb2="0.72 0.79 0.86" width="256" height="1536"/>
+    <texture name="a1" type="2d" file="../../mujoco/course/a1.png"/>
+    <material name="paper" texture="a1" texuniform="false" texrepeat="1 1" specular="0"/>
+  </asset>
+  <worldbody>
+    <light pos="0.3 0.2 1.2" dir="-0.25 -0.35 -1" directional="true" diffuse="0.45 0.45 0.45" specular="0.1 0.1 0.1"/>
+    <geom name="table" type="plane" pos="0 0 -0.001" size="3 3 0.1" group="0" rgba="0.62 0.65 0.68 1"/>
+    <body name="course" pos="0.08 -0.248 0" quat="0 0 0 1">
+      <geom name="floor" type="plane" group="0" size="0.4205 0.297 0.01" material="paper"/>
+      <geom name="delivery" type="box" group="0" pos="-0.055 0.128 0.08" size="0.055 0.01 0.08" rgba="0.18 0.48 0.24 1"/>
+      <geom name="garage" type="box" group="0" pos="0.33 -0.095 0.08" size="0.06 0.01 0.08" rgba="0.18 0.48 0.24 1"/>
+    </body>
+    <body name="cargo" pos="-0.1 0.25 0.01996">
+      <freejoint name="cargo_free"/>
+      <inertial mass="0.023" pos="0 0 0" diaginertia="0.0000061 0.000009 0.000009"/>
+      <geom name="cargo" type="box" size="0.02796 0.01996 0.01996" rgba="0.20 0.45 0.80 1"/>
+    </body>
+  </worldbody>
+</mujoco>

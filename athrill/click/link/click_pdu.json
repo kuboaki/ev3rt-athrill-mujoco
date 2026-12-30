@@ -1,0 +1,4 @@
+{
+    "paths": [{"id": "ev3", "path": "click_types.json"}],
+    "robots": [{"name": "ev3", "pdutypes_id": "ev3"}]
+}

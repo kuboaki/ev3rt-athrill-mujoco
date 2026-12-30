@@ -1,0 +1,9 @@
+<mujoco model="EV3 transporter">
+  <!-- Dimensions from github.com/kuboaki/ev3rt-athrill-godot: docs/physical_model.md for the wheels
+       (58 x 29 mm, track 118 mm) and the colour sensor, the 3D model for the rest.
+       The origin is on the floor under the axle midpoint. Forward is +X, right is -Y.
+       Total mass and colour face height as measured by the author.
+       Contact settings and friction are estimates. -->
+  <include file="../shared/floor.xml"/>
+  <include file="robot.xml"/>
+</mujoco>

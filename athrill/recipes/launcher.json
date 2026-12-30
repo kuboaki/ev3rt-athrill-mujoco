@@ -1,0 +1,28 @@
+{
+  "version": "0.1",
+  "runtime": {
+    "cleanup_mmap_on_start": false
+  },
+  "assets": [
+    {
+      "name": "window",
+      "activation_timing": "before_start",
+      "command": "${HAKO_FOUNDATION_PYTHON}",
+      "args": [
+        "athrill/tools/ev3.py",
+        "window"
+      ],
+      "cwd": "${HAKO_RECIPE_REPOSITORY}"
+    },
+    {
+      "name": "ev3",
+      "activation_timing": "before_start",
+      "command": "${HAKO_FOUNDATION_PYTHON}",
+      "args": [
+        "athrill/tools/ev3.py",
+        "run"
+      ],
+      "cwd": "${HAKO_RECIPE_REPOSITORY}"
+    }
+  ]
+}

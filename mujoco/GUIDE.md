@@ -7,7 +7,7 @@ EV3RTのアプリはまだつながっていないため、モーターは画面
 ## 1. 用意するもの
 
 - Mac（Apple Silicon）またはLinuxのPC
-- Python 3.10以上（`python3 --version`で確認）
+- Python 3.11〜3.15（`python3 --version`で確認）
 - Git
 - インターネット接続（2章の準備で使う）
 - 画面（モデルを開く3章と4章で使う。6章の確認は画面がなくても動く）
@@ -34,7 +34,7 @@ sudo apt install python3-venv
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install mujoco==3.7.0
+pip install mujoco==4.2.0
 ```
 
 以後の手順はすべて、この`mujoco`フォルダで、venvを有効にした状態で行う。
@@ -43,7 +43,7 @@ pip install mujoco==3.7.0
 ## 3. 走行体を開く
 
 ```bash
-python3 -m mujoco.viewer --mjcf=transporter.xml
+python3 -m mujoco.viewer --mjcf="$PWD/transporter.xml"
 ```
 
 ウィンドウが開き、床の上に走行体が立つ。
@@ -60,7 +60,7 @@ python3 -m mujoco.viewer --mjcf=transporter.xml
 ## 4. A1コースを開く
 
 ```bash
-python3 -m mujoco.viewer --mjcf=a1_course.xml
+python3 -m mujoco.viewer --mjcf="$PWD/a1_course.xml"
 ```
 
 ## 5. 見えるもの
@@ -81,11 +81,11 @@ python3 tests/check_model.py
 1分以内に終わり、最後の行に`OK`と出れば合格。ほかの行に混ざって、次の行が出る（末尾の桁は環境によって少し変わる）。
 
 ```text
-Total: 774.5 g, centre of mass x -25.2, y 3.9, z 73.7 mm
-Straight, balanced: 1.000072 m, sideways 0.031 / < 0.5 mm/m
-Straight: 1.000073 m, sideways 5.931 mm/m
-Turn: 1.00028 revolutions, drift 1.543 / < 10 mm
-Wall: first {'bumper_front'} / bumper_front, slide 3.0036 / 1–3.1 mm
+Total: 763.0 g, centre of mass x -25.1, y 3.9, z 73.3 mm
+Straight, balanced: 1.000155 m, sideways 0.032 / < 0.5 mm/m
+Straight: 1.000155 m, sideways 5.921 mm/m
+Turn: 1.00048 revolutions, drift 1.514 / < 10 mm
+Wall: first {'bumper_front'} / bumper_front, slide 3.0060 / 1–3.1 mm
 Course: 26.000 / 26 mm, colour [-1.18999949e-08 -1.92000000e+02] / (0, -192.0) mm
 OK
 ```
@@ -121,10 +121,10 @@ OK
 
 ## 8. 質量を量ったら
 
-全体の質量は、久保秋さんの実測値763〜786 gの中央の774.5 gに合わせてある。重心は部品から計算した値。
-重心を測ったとき、または質量を1つの値に決めたいときは、次の手順で直せる。
+全体の質量は、荷物を載せていないときの実測値763 g（久保秋さん）に合わせてある。重心は部品から計算した値。
+重心を測ったとき、または走行体を組み替えて質量が変わったときは、次の手順で直せる。
 
-1. 電池を入れた走行体の全体の質量`M`（g）を量る。
+1. 電池を入れ、荷物を載せていない走行体の全体の質量`M`（g）を量る。
 2. 重心の位置を測る。車軸から前後の距離`X`（mm、前が正）と、中央から左右の距離`Y`（mm、左が正）。
    細い棒の上に走行体を載せ、つり合う位置を探す。棒を車軸と平行に置くと`X`、直角に置くと`Y`がわかる。
 3. モデルでは、走行体をバンパー（36.05 g）、左右の車輪（24.71 gずつ）、残りの車体に分けている。
@@ -134,7 +134,7 @@ OK
    m = M - 85.47
    x = (M × X - 3227) / m
    y = (M × Y - 1251) / m
-   k = m / 689.03
+   k = m / 677.53
    ```
 
 4. `robot.xml`の`<body name="ev3" ...>`のすぐ下にある`<inertial ...>`を直す。
@@ -146,8 +146,8 @@ OK
 
 元に戻すときは`git checkout robot.xml`を実行する。
 
-例: `M` = 780 g、`X` = -28 mm、`Y` = 3 mmのとき、`m` = 694.53、`x` = -36.09、`y` = 1.57、`k` = 1.0080。
-`mass="0.69453"`、`pos="-0.03609 0.00157 0.0785348352729"`となる。
+例: `M` = 780 g、`X` = -28 mm、`Y` = 3 mmのとき、`m` = 694.53、`x` = -36.09、`y` = 1.57、`k` = 1.0251。
+`mass="0.69453"`、`pos="-0.03609 0.00157 0.0782044378238"`となる。
 
 `a1_course.xml`も`robot.xml`を読み込むため、直すのは1か所でよい。
 
@@ -155,7 +155,7 @@ OK
 
 | 区分 | 値 |
 | --- | --- |
-| 実測値（久保秋さん） | 全体の質量763〜786 g（モデルは中央の774.5 g）、カラーセンサーの面の高さ6.4 mm、荷物23 g（モデルには含めていない）。走行体の外形、車輪の径と幅、車輪の間隔はモデルとの比較に使った |
+| 実測値（久保秋さん） | 全体の質量763 g（荷物なし）と786 g（荷物23 gを載せたとき。モデルには荷物を含めていない）、カラーセンサーの面の高さ6.4 mm。走行体の外形、車輪の径と幅、車輪の間隔はモデルとの比較に使った |
 | 指定された値（久保秋さん） | スタートの位置と向き |
 | 図面の値 | 用紙、線、壁の寸法と位置 |
 | 3Dモデルの値 | 見た目、車輪の径と間隔、センサーとバンパーの位置 |
@@ -170,7 +170,9 @@ OK
 | 症状 | 対処 |
 | --- | --- |
 | `No module named mujoco` | venvが有効になっていない。`source .venv/bin/activate`を実行する |
-| `No matching distribution found for mujoco==3.7.0` | Pythonが古い。3.10以上でvenvを作り直す |
+| `No matching distribution found for mujoco==4.2.0` | Pythonが古い。3.11以上でvenvを作り直す |
+| `Failed to build mujoco`など、ビルドの失敗 | MuJoCoがそのPythonに対応していない。2章の版のMuJoCoと、1章の版のPythonを使う |
 | `python3 -m venv`が失敗する（Ubuntu） | 2章の`sudo apt`の2行を実行してから、やり直す |
 | `No such file or directory`と出る、または何も表示されない | `mujoco`フォルダで実行しているか確かめる |
+| `Error opening file`と出て、モデルが表示されない（macOS） | MuJoCoのウィンドウを開くと、作業フォルダが変わることがある。`--mjcf="$PWD/transporter.xml"`のように、`$PWD/`を付けて指定する |
 | ウィンドウが開かない（Linux） | 画面のない環境では開けない。6章の確認だけを行う |

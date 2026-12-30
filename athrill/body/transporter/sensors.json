@@ -1,0 +1,17 @@
+{
+  "$schema": "https://hakoniwa.dev/schemas/sensor-instances.schema.json",
+  "schema_version": 1,
+  "sensors": [
+    {"name": "bumper", "type": "touch", "implementation": "reference",
+     "mount": {"mjcf_joint": "bumper_slide"}, "definition": "../shared/touch.json"},
+    {"name": "cargo_button", "type": "touch", "implementation": "reference",
+     "mount": {"mjcf_joint": "cargo_button_slide"}, "definition": "../shared/touch.json"},
+    {"name": "colour", "type": "rgb_camera", "implementation": "hakoniwa",
+     "mount": {"mjcf_body": "ev3", "position_m": [0.08, -0.056, 0.0064], "orientation_deg": {"pitch": 90}},
+     "definition": "color.json"},
+    {"name": "sonar", "type": "rangefinder", "implementation": "reference",
+     "mount": {"mjcf_body": "sonar_mount"}, "definition": "../shared/sonar.json"},
+    {"name": "gyro", "type": "imu", "implementation": "airsim",
+     "mount": {"mjcf_body": "ev3", "position_m": [-0.032, 0, 0.1235]}, "definition": "gyro.json"}
+  ]
+}

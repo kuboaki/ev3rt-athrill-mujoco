@@ -1,0 +1,9 @@
+<mujocoinclude>
+  <!-- A 1 g button with 3 mm travel. It needs 0.7 N to move and 1.0 N to reach its stop: an estimate,
+       it must lie between the weights that the empty and the loaded tray put on it. -->
+  <joint name="cargo_button_slide" type="slide" axis="0 0 -1" range="0 0.003"
+         stiffness="100" springref="-0.007" damping="0.5" solimplimit="0.9999 0.9999 0.001"/>
+  <inertial mass="0.001" pos="0 0 0" diaginertia="0.00000009 0.00000006 0.00000012"/>
+  <geom name="cargo_button" type="sphere" class="contact" size="0.003" rgba="0.83 0.17 0.12 1"
+        solref="0.004 1" condim="1" priority="1"/>
+</mujocoinclude>
